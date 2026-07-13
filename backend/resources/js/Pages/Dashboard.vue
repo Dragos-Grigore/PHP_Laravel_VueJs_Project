@@ -1,30 +1,38 @@
 <script setup>
-import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
-import { Head } from '@inertiajs/vue3';
+import { Head } from "@inertiajs/vue3";
+import AppLayout from "@/Layouts/AppLayout.vue";
 </script>
 
 <template>
     <Head title="Dashboard" />
 
-    <AuthenticatedLayout>
-        <template #header>
-            <h2
-                class="text-xl font-semibold leading-tight text-gray-800"
-            >
-                Dashboard
-            </h2>
-        </template>
+    <AppLayout>
+        <div class="grid grid-cols-3 gap-6">
+            <div class="bg-white rounded-xl shadow p-6">
+                <h2 class="text-gray-500 text-sm">Portfolio Value</h2>
 
-        <div class="py-12">
-            <div class="mx-auto max-w-7xl sm:px-6 lg:px-8">
-                <div
-                    class="overflow-hidden bg-white shadow-sm sm:rounded-lg"
-                >
-                    <div class="p-6 text-gray-900">
-                        You're logged in!
-                    </div>
-                </div>
+                <p class="text-3xl font-bold mt-2">$0.00</p>
+            </div>
+
+            <div class="bg-white rounded-xl shadow p-6">
+                <h2 class="text-gray-500 text-sm">Watchlist</h2>
+
+                <p class="text-3xl font-bold mt-2">0 Stocks</p>
+            </div>
+
+            <div class="bg-white rounded-xl shadow p-6">
+                <h2 class="text-gray-500 text-sm">Daily Profit</h2>
+
+                <p class="text-3xl font-bold mt-2 text-green-600">+0.00%</p>
             </div>
         </div>
-    </AuthenticatedLayout>
+
+        <div class="bg-white rounded-xl shadow mt-8 p-6">
+            <h2 class="text-xl font-semibold mb-4">Market Overview</h2>
+
+            <p class="text-gray-500">
+                Charts and market data will appear here.
+            </p>
+        </div>
+    </AppLayout>
 </template>
