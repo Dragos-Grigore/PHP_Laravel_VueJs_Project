@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\StockController;
+use App\Http\Controllers\WatchlistController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -20,6 +22,21 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/dashboard', function () {
         return Inertia::render('Dashboard');
     })->name('dashboard');
+
+    Route::get('/stocks', [StockController::class, 'index'])
+        ->name('stocks.index');
+
+    Route::get('/stocks/search', [StockController::class, 'search'])
+        ->name('stocks.search');
+
+    Route::get('/stocks/{symbol}', [StockController::class, 'show'])
+        ->name('stocks.show');
+
+    Route::post('/watchlist', [WatchlistController::class, 'store'])
+        ->name('watchlist.store');
+
+    Route::get('/watchlist', [WatchlistController::class, 'index'])
+        ->name('watchlist.index');
 
     Route::middleware('admin')->group(function () {
 
