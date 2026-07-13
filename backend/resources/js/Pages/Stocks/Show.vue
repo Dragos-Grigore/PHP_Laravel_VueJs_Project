@@ -1,6 +1,7 @@
 <script setup>
 import { Head, router } from "@inertiajs/vue3";
 import AppLayout from "@/Layouts/AppLayout.vue";
+import { ref } from "vue";
 
 const props = defineProps({
     quote: Object,
@@ -8,6 +9,10 @@ const props = defineProps({
     isInWatchlist: Boolean,
     watchlistItemId: Number,
 });
+
+const quantity = ref(1);
+
+const buyPrice = ref(props.quote.c);
 
 function addToWatchlist() {
     router.post("/watchlist", {
@@ -18,6 +23,15 @@ function addToWatchlist() {
 
 function removeFromWatchlist() {
     router.delete(`/watchlist/${props.watchlistItemId}`);
+}
+
+function addToPortfolio() {
+    router.post("/portfolio", {
+        symbol: props.profile.ticker,
+        company_name: props.profile.name,
+        quantity: quantity.value,
+        buy_price: buyPrice.value,
+    });
 }
 </script>
 
@@ -65,7 +79,40 @@ function removeFromWatchlist() {
                     🗑 Remove from Watchlist
                 </button>
             </div>
+            <div class="mt-8 border-t pt-6">
+                <h3 class="text-xl font-semibold mb-4">Add to Portfolio</h3>
 
+                <div class="space-y-4">
+                    <div>
+                        <label class="block mb-1"> Quantity </label>
+
+                        <input
+                            v-model="quantity"
+                            type="number"
+                            min="1"
+                            class="w-full border rounded-lg p-2"
+                        />
+                    </div>
+
+                    <div>
+                        <label class="block mb-1"> Purchase Price </label>
+
+                        <input
+                            v-model="buyPrice"
+                            type="number"
+                            step="0.01"
+                            class="w-full border rounded-lg p-2"
+                        />
+                    </div>
+
+                    <button
+                        @click="addToPortfolio"
+                        class="bg-green-600 hover:bg-green-700 text-white px-5 py-2 rounded-lg"
+                    >
+                        💼 Add to Portfolio
+                    </button>
+                </div>
+            </div>
             <div class="bg-white rounded-xl shadow p-6">
                 <p>
                     <strong>Exchange:</strong>

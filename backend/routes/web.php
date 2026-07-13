@@ -4,6 +4,7 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\StockController;
 use App\Http\Controllers\WatchlistController;
+use App\Http\Controllers\PortfolioController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -40,6 +41,18 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::delete('/watchlist/{item}', [WatchlistController::class, 'destroy'])
         ->name('watchlist.destroy');
+
+    Route::get('/portfolio', [PortfolioController::class, 'index'])
+        ->name('portfolio.index');
+
+    Route::post('/portfolio', [PortfolioController::class, 'store'])
+        ->name('portfolio.store');
+
+    Route::patch('/portfolio/{item}', [PortfolioController::class, 'update'])
+        ->name('portfolio.update');
+
+    Route::delete('/portfolio/{item}', [PortfolioController::class, 'destroy'])
+        ->name('portfolio.destroy');
 
     Route::middleware('admin')->group(function () {
 
