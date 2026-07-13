@@ -42,4 +42,14 @@ class WatchlistController extends Controller
 
         return back();
     }
+    public function destroy(WatchlistItem $item)
+    {
+        if ($item->watchlist->user_id !== auth()->id()) {
+            abort(403);
+        }
+
+        $item->delete();
+
+        return back();
+    }
 }

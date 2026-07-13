@@ -30,9 +30,27 @@ class StockController extends Controller
         $quote = $this->stockService->quote($symbol);
         $profile = $this->stockService->profile($symbol);
 
+        $isInWatchlist = false;
+        $watchlistItemId = null;
+
+        $watchlist = auth()->user()->watchlist;
+
+        if ($watchlist) {
+            $item = $watchlist->items()
+                ->where('symbol', $symbol)
+                ->first();
+
+            if ($item) {
+                $isInWatchlist = true;
+                $watchlistItemId = $item->id;
+            }
+        }
+
         return Inertia::render('Stocks/Show', [
             'quote' => $quote,
             'profile' => $profile,
+            'isInWatchlist' => $isInWatchlist,
+            'watchlistItemId' => $watchlistItemId,
         ]);
     }
 }

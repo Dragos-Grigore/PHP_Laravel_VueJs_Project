@@ -5,6 +5,8 @@ import AppLayout from "@/Layouts/AppLayout.vue";
 const props = defineProps({
     quote: Object,
     profile: Object,
+    isInWatchlist: Boolean,
+    watchlistItemId: Number,
 });
 
 function addToWatchlist() {
@@ -12,6 +14,10 @@ function addToWatchlist() {
         symbol: props.profile.ticker,
         company_name: props.profile.name,
     });
+}
+
+function removeFromWatchlist() {
+    router.delete(`/watchlist/${props.watchlistItemId}`);
 }
 </script>
 
@@ -44,10 +50,19 @@ function addToWatchlist() {
                 </p>
 
                 <button
+                    v-if="!isInWatchlist"
                     @click="addToWatchlist"
-                    class="mt-6 bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-lg"
+                    class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-lg"
                 >
                     ⭐ Add to Watchlist
+                </button>
+
+                <button
+                    v-else
+                    @click="removeFromWatchlist"
+                    class="bg-red-600 hover:bg-red-700 text-white px-5 py-2 rounded-lg"
+                >
+                    🗑 Remove from Watchlist
                 </button>
             </div>
 

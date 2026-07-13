@@ -1,10 +1,14 @@
 <script setup>
-import { Head } from "@inertiajs/vue3";
+import { Head, router } from "@inertiajs/vue3";
 import AppLayout from "@/Layouts/AppLayout.vue";
 
 const props = defineProps({
     watchlist: Object,
 });
+
+function removeItem(id) {
+    router.delete(`/watchlist/${id}`);
+}
 </script>
 
 <template>
@@ -24,15 +28,24 @@ const props = defineProps({
             v-else
             v-for="item in watchlist.items"
             :key="item.id"
-            class="bg-white rounded-xl shadow p-6 mb-4"
+            class="bg-white rounded-xl shadow p-6 mb-4 flex justify-between items-center"
         >
-            <h2 class="text-xl font-bold">
-                {{ item.symbol }}
-            </h2>
+            <div>
+                <h2 class="text-xl font-bold">
+                    {{ item.symbol }}
+                </h2>
 
-            <p>
-                {{ item.company_name }}
-            </p>
+                <p class="text-gray-600">
+                    {{ item.company_name }}
+                </p>
+            </div>
+
+            <button
+                @click="removeItem(item.id)"
+                class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg"
+            >
+                Remove
+            </button>
         </div>
     </AppLayout>
 </template>

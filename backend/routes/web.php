@@ -38,6 +38,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/watchlist', [WatchlistController::class, 'index'])
         ->name('watchlist.index');
 
+    Route::delete('/watchlist/{item}', [WatchlistController::class, 'destroy'])
+        ->name('watchlist.destroy');
+
     Route::middleware('admin')->group(function () {
 
         Route::get('/admin', [AdminController::class, 'index'])
