@@ -9,6 +9,7 @@ const props = defineProps({
     watchlistCount: Number,
     recentPositions: Array,
     news: Array,
+    currencies: Object,
 });
 </script>
 
@@ -118,6 +119,27 @@ const props = defineProps({
 
                 <p class="text-gray-500 mt-2">
                     {{ article.source }}
+                </p>
+            </div>
+        </div>
+        <div class="bg-white rounded-xl shadow mt-8 p-6">
+            <h2 class="text-2xl font-bold mb-6">Exchange Rates</h2>
+
+            <div class="space-y-3">
+                <p>
+                    USD → RON
+
+                    <strong>
+                        {{ currencies.rates.RON }}
+                    </strong>
+                </p>
+
+                <p>
+                    USD → EUR
+
+                    <strong>
+                        {{ currencies.rates.EUR }}
+                    </strong>
                 </p>
             </div>
         </div>

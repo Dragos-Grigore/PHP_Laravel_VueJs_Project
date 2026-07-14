@@ -1,7 +1,7 @@
 <?php
 
 namespace App\Http\Controllers;
-
+use App\Services\CurrencyService;
 use App\Services\PortfolioService;
 use App\Services\StockService;
 use Inertia\Inertia;
@@ -12,6 +12,8 @@ class DashboardController extends Controller
     public function __construct(
         protected PortfolioService $portfolioService,
         protected StockService $stockService,
+        protected CurrencyService $currencyService,
+
     ) {}
 
     public function index(): Response
@@ -43,7 +45,7 @@ class DashboardController extends Controller
 
 
         $news = collect($this->stockService->marketNews())->take(5)->values();
-
+        $currencies = $this->currencyService->latest();
         return Inertia::render('Dashboard', [
 
             'portfolioValue' => round($portfolioValue,2),
@@ -60,6 +62,7 @@ class DashboardController extends Controller
                 ->values(),
 
             'news' => $news,
+            'currencies' => $currencies,
 
         ]);
     }
