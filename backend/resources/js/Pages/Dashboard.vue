@@ -1,38 +1,103 @@
 <script setup>
 import { Head } from "@inertiajs/vue3";
 import AppLayout from "@/Layouts/AppLayout.vue";
+
+const props = defineProps({
+    portfolioValue: Number,
+    totalProfit: Number,
+    holdings: Number,
+    watchlistCount: Number,
+    recentPositions: Array,
+});
 </script>
 
 <template>
     <Head title="Dashboard" />
 
     <AppLayout>
-        <div class="grid grid-cols-3 gap-6">
-            <div class="bg-white rounded-xl shadow p-6">
-                <h2 class="text-gray-500 text-sm">Portfolio Value</h2>
+        <h1 class="text-3xl font-bold mb-8">Dashboard</h1>
 
-                <p class="text-3xl font-bold mt-2">$0.00</p>
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
+            <div class="bg-white rounded-xl shadow p-6">
+                <p class="text-gray-500 text-sm">Portfolio Value</p>
+
+                <h2 class="text-3xl font-bold mt-2">
+                    ${{ portfolioValue.toFixed(2) }}
+                </h2>
             </div>
 
             <div class="bg-white rounded-xl shadow p-6">
-                <h2 class="text-gray-500 text-sm">Watchlist</h2>
+                <p class="text-gray-500 text-sm">Total Profit</p>
 
-                <p class="text-3xl font-bold mt-2">0 Stocks</p>
+                <h2
+                    class="text-3xl font-bold mt-2"
+                    :class="
+                        totalProfit >= 0 ? 'text-green-600' : 'text-red-600'
+                    "
+                >
+                    ${{ totalProfit.toFixed(2) }}
+                </h2>
             </div>
 
             <div class="bg-white rounded-xl shadow p-6">
-                <h2 class="text-gray-500 text-sm">Daily Profit</h2>
+                <p class="text-gray-500 text-sm">Holdings</p>
 
-                <p class="text-3xl font-bold mt-2 text-green-600">+0.00%</p>
+                <h2 class="text-3xl font-bold mt-2">
+                    {{ holdings }}
+                </h2>
+            </div>
+
+            <div class="bg-white rounded-xl shadow p-6">
+                <p class="text-gray-500 text-sm">Watchlist</p>
+
+                <h2 class="text-3xl font-bold mt-2">
+                    {{ watchlistCount }}
+                </h2>
             </div>
         </div>
 
         <div class="bg-white rounded-xl shadow mt-8 p-6">
-            <h2 class="text-xl font-semibold mb-4">Market Overview</h2>
+            <h2 class="text-2xl font-bold mb-6">Recent Positions</h2>
 
-            <p class="text-gray-500">
-                Charts and market data will appear here.
-            </p>
+            <div v-if="recentPositions.length === 0" class="text-gray-500">
+                No positions yet.
+            </div>
+
+            <div
+                v-else
+                v-for="item in recentPositions"
+                :key="item.id"
+                class="border-b py-4 last:border-0"
+            >
+                <div class="flex justify-between">
+                    <div>
+                        <h3 class="font-bold">
+                            {{ item.symbol }}
+                        </h3>
+
+                        <p class="text-gray-500">
+                            {{ item.company_name }}
+                        </p>
+                    </div>
+
+                    <div class="text-right">
+                        <p>
+                            Qty:
+                            {{ item.quantity }}
+                        </p>
+
+                        <p
+                            :class="
+                                item.profit >= 0
+                                    ? 'text-green-600'
+                                    : 'text-red-600'
+                            "
+                        >
+                            ${{ item.profit.toFixed(2) }}
+                        </p>
+                    </div>
+                </div>
+            </div>
         </div>
     </AppLayout>
 </template>
