@@ -8,6 +8,7 @@ const props = defineProps({
     holdings: Number,
     watchlistCount: Number,
     recentPositions: Array,
+    news: Array,
 });
 </script>
 
@@ -97,6 +98,27 @@ const props = defineProps({
                         </p>
                     </div>
                 </div>
+            </div>
+        </div>
+        <div class="bg-white rounded-xl shadow mt-8 p-6">
+            <h2 class="text-2xl font-bold mb-6">Financial News</h2>
+
+            <div
+                v-for="article in news"
+                :key="article.id"
+                class="border-b py-4 last:border-0"
+            >
+                <a
+                    :href="article.url"
+                    target="_blank"
+                    class="font-semibold text-blue-600 hover:underline"
+                >
+                    {{ article.headline }}
+                </a>
+
+                <p class="text-gray-500 mt-2">
+                    {{ article.source }}
+                </p>
             </div>
         </div>
     </AppLayout>

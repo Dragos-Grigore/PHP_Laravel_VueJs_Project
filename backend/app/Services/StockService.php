@@ -37,4 +37,14 @@ class StockService
 
         return $response->json();
     }
+    public function marketNews(): array
+    {
+        return Http::get(
+            'https://finnhub.io/api/v1/news',
+            [
+                'category' => 'general',
+                'token' => config('services.finnhub.key'),
+            ]
+        )->json();
+    }
 }

@@ -41,6 +41,9 @@ class DashboardController extends Controller
             auth()->user()->watchlist
         )->items()->count() ?? 0;
 
+
+        $news = collect($this->stockService->marketNews())->take(5)->values();
+
         return Inertia::render('Dashboard', [
 
             'portfolioValue' => round($portfolioValue,2),
@@ -55,6 +58,8 @@ class DashboardController extends Controller
                 ->sortByDesc('created_at')
                 ->take(5)
                 ->values(),
+
+            'news' => $news,
 
         ]);
     }
