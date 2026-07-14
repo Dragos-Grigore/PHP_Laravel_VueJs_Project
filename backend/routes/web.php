@@ -9,6 +9,9 @@ use App\Http\Controllers\DashboardController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
+use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Auth\TwoFactorController;
 
 Route::get('/', function () {
     return Inertia::render('Welcome', [
@@ -19,8 +22,7 @@ Route::get('/', function () {
     ]);
 });
 
-Route::middleware(['auth', 'verified'])->group(function () {
-
+Route::middleware(['auth', 'verified', '2fa'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])
         ->name('dashboard');
 
@@ -73,5 +75,29 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
 });
+
+Route::middleware(['auth', 'verified', 'admin'])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+
+        Route::get('/dashboard', [AdminDashboardController::class, 'index'])
+            ->name('dashboard');
+
+        Route::get('/users', [UserController::class, 'index'])
+            ->name('users.index');
+
+        Route::delete(
+    '/users/{user}',
+    [UserController::class, 'destroy']
+)->name('users.destroy');
+
+    });
+
+Route::get('/2fa', [TwoFactorController::class, 'index'])
+    ->name('2fa');
+
+Route::post('/2fa', [TwoFactorController::class, 'verify'])
+    ->name('2fa.verify');
 
 require __DIR__.'/auth.php';

@@ -1,5 +1,7 @@
 <script setup>
-import { Link } from "@inertiajs/vue3";
+import { Link, usePage } from "@inertiajs/vue3";
+
+const page = usePage();
 </script>
 
 <template>
@@ -57,18 +59,38 @@ import { Link } from "@inertiajs/vue3";
                 ⭐ Watchlist
             </Link>
 
-            <Link
-                v-if="$page.props.auth.user.is_admin"
-                href="/admin"
-                :class="[
-                    'block px-6 py-3 transition rounded-r-xl',
-                    route().current('admin.*')
-                        ? 'bg-blue-600 font-semibold'
-                        : 'hover:bg-slate-800',
-                ]"
-            >
-                👑 Admin
-            </Link>
+            <!-- ADMIN SECTION -->
+            <template v-if="page.props.auth.user.role === 'admin'">
+                <div
+                    class="px-6 pt-6 pb-2 text-xs uppercase tracking-widest text-slate-400"
+                >
+                    Administration
+                </div>
+
+                <Link
+                    href="/admin/dashboard"
+                    :class="[
+                        'block px-6 py-3 transition rounded-r-xl',
+                        route().current('admin.dashboard')
+                            ? 'bg-purple-600 font-semibold'
+                            : 'hover:bg-slate-800',
+                    ]"
+                >
+                    👑 Admin Dashboard
+                </Link>
+
+                <Link
+                    href="/admin/users"
+                    :class="[
+                        'block px-6 py-3 transition rounded-r-xl',
+                        route().current('admin.users.*')
+                            ? 'bg-purple-600 font-semibold'
+                            : 'hover:bg-slate-800',
+                    ]"
+                >
+                    👥 Users
+                </Link>
+            </template>
         </nav>
     </aside>
 </template>
