@@ -28,12 +28,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->name('stocks.index');
 
     Route::get('/stocks/search', [StockController::class, 'search'])
+        ->middleware('throttle:stock-search')
         ->name('stocks.search');
 
     Route::get('/stocks/{symbol}', [StockController::class, 'show'])
         ->name('stocks.show');
 
     Route::post('/watchlist', [WatchlistController::class, 'store'])
+        ->middleware('throttle:watchlist')
         ->name('watchlist.store');
 
     Route::get('/watchlist', [WatchlistController::class, 'index'])
@@ -46,6 +48,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->name('portfolio.index');
 
     Route::post('/portfolio', [PortfolioController::class, 'store'])
+        ->middleware('throttle:portfolio')
         ->name('portfolio.store');
 
     Route::patch('/portfolio/{item}', [PortfolioController::class, 'update'])

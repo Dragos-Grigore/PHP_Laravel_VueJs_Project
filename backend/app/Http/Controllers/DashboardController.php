@@ -39,9 +39,8 @@ class DashboardController extends Controller
 
         }
 
-        $watchlistCount = optional(
-            auth()->user()->watchlist
-        )->items()->count() ?? 0;
+$watchlistCount = auth()->user()
+    ->watchlist?->items()->count() ?? 0;
 
 
         $news = collect($this->stockService->marketNews())->take(5)->values();
@@ -56,13 +55,16 @@ class DashboardController extends Controller
 
             'watchlistCount' => $watchlistCount,
 
-            'recentPositions' => $portfolio?->items
-                ->sortByDesc('created_at')
-                ->take(5)
-                ->values(),
+'recentPositions' => $portfolio
+    ? $portfolio->items
+        ->sortByDesc('created_at')
+        ->take(5)
+        ->values()
+    : [],
 
             'news' => $news,
             'currencies' => $currencies,
+            'portfolio' => $portfolio,
 
         ]);
     }

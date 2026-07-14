@@ -1,6 +1,7 @@
 <script setup>
 import { Head } from "@inertiajs/vue3";
 import AppLayout from "@/Layouts/AppLayout.vue";
+import PortfolioPieChart from "@/Components/PortfolioPieChart.vue";
 
 const props = defineProps({
     portfolioValue: Number,
@@ -10,6 +11,7 @@ const props = defineProps({
     recentPositions: Array,
     news: Array,
     currencies: Object,
+    portfolio: Object,
 });
 </script>
 
@@ -24,7 +26,12 @@ const props = defineProps({
                 <p class="text-gray-500 text-sm">Portfolio Value</p>
 
                 <h2 class="text-3xl font-bold mt-2">
-                    ${{ portfolioValue.toFixed(2) }}
+                    {{
+                        Number(portfolioValue).toLocaleString("en-US", {
+                            style: "currency",
+                            currency: "USD",
+                        })
+                    }}
                 </h2>
             </div>
 
@@ -37,7 +44,13 @@ const props = defineProps({
                         totalProfit >= 0 ? 'text-green-600' : 'text-red-600'
                     "
                 >
-                    ${{ totalProfit.toFixed(2) }}
+                    {{ totalProfit >= 0 ? "+" : "" }}
+                    {{
+                        Number(totalProfit).toLocaleString("en-US", {
+                            style: "currency",
+                            currency: "USD",
+                        })
+                    }}
                 </h2>
             </div>
 
@@ -61,7 +74,10 @@ const props = defineProps({
         <div class="bg-white rounded-xl shadow mt-8 p-6">
             <h2 class="text-2xl font-bold mb-6">Recent Positions</h2>
 
-            <div v-if="recentPositions.length === 0" class="text-gray-500">
+            <div
+                v-if="!recentPositions || recentPositions.length === 0"
+                class="text-gray-500"
+            >
                 No positions yet.
             </div>
 
@@ -95,11 +111,27 @@ const props = defineProps({
                                     : 'text-red-600'
                             "
                         >
-                            ${{ item.profit.toFixed(2) }}
+                            {{ item.profit >= 0 ? "+" : "" }}
+                            {{
+                                Number(item.profit).toLocaleString("en-US", {
+                                    style: "currency",
+                                    currency: "USD",
+                                })
+                            }}
                         </p>
                     </div>
                 </div>
             </div>
+        </div>
+        <div class="bg-white rounded-xl shadow mt-8 p-6">
+            <h2 class="text-2xl font-bold mb-6">Portfolio Allocation</h2>
+
+            <PortfolioPieChart
+                v-if="portfolio?.items?.length"
+                :portfolio="portfolio"
+            />
+
+            <p v-else class="text-gray-500">Add positions to see the chart.</p>
         </div>
         <div class="bg-white rounded-xl shadow mt-8 p-6">
             <h2 class="text-2xl font-bold mb-6">Financial News</h2>
@@ -130,7 +162,7 @@ const props = defineProps({
                     USD → RON
 
                     <strong>
-                        {{ currencies.rates.RON }}
+                        {{ Number(currencies.rates.RON).toFixed(2) }}
                     </strong>
                 </p>
 
@@ -138,7 +170,7 @@ const props = defineProps({
                     USD → EUR
 
                     <strong>
-                        {{ currencies.rates.EUR }}
+                        {{ Number(currencies.rates.EUR).toFixed(2) }}
                     </strong>
                 </p>
             </div>

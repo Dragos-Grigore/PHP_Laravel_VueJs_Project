@@ -2,11 +2,12 @@
 import { Head, router } from "@inertiajs/vue3";
 import AppLayout from "@/Layouts/AppLayout.vue";
 import { ref } from "vue";
+import { useToast } from "vue-toastification";
 
 const props = defineProps({
     portfolio: Object,
 });
-
+const toast = useToast();
 const editing = ref(null);
 
 const editQuantity = ref(1);
@@ -19,18 +20,31 @@ function startEdit(item) {
 }
 
 function saveEdit(item) {
-    router.patch(`/portfolio/${item.id}`, {
-        quantity: editQuantity.value,
-        buy_price: editPrice.value,
-    });
-
-    editing.value = null;
+    router.patch(
+        `/portfolio/${item.id}`,
+        {
+            quantity: editQuantity.value,
+            buy_price: editPrice.value,
+        },
+        {
+            onSuccess: () => {
+                toast.success("✏️ Position updated");
+                editing.value = null;
+            },
+        },
+    );
 }
 
 function removePosition(id) {
-    if (confirm("Delete this position?")) {
-        router.delete(`/portfolio/${id}`);
+    if (!confirm("Delete this position?")) {
+        return;
     }
+
+    router.delete(`/portfolio/${id}`, {
+        onSuccess: () => {
+            toast.success("🗑 Position removed");
+        },
+    });
 }
 </script>
 
@@ -67,17 +81,34 @@ function removePosition(id) {
 
                 <p>
                     Buy Price:
-                    <strong>${{ item.buy_price }}</strong>
+                    <strong>
+                        {{
+                            Number(item.buy_price).toLocaleString("en-US", {
+                                style: "currency",
+                                currency: "USD",
+                            })
+                        }}
+                    </strong>
                 </p>
 
                 <p>
                     Current Price:
-                    <strong>${{ item.current_price.toFixed(2) }}</strong>
+                    {{
+                        Number(item.current_price).toLocaleString("en-US", {
+                            style: "currency",
+                            currency: "USD",
+                        })
+                    }}
                 </p>
 
                 <p>
                     Current Value:
-                    <strong>${{ item.current_value.toFixed(2) }}</strong>
+                    {{
+                        Number(item.current_value).toLocaleString("en-US", {
+                            style: "currency",
+                            currency: "USD",
+                        })
+                    }}
                 </p>
 
                 <p
@@ -85,7 +116,14 @@ function removePosition(id) {
                         item.profit >= 0 ? 'text-green-600' : 'text-red-600'
                     "
                 >
-                    Profit: ${{ item.profit.toFixed(2) }}
+                    Profit:
+                    {{ item.profit >= 0 ? "+" : "" }}
+                    {{
+                        Number(item.profit).toLocaleString("en-US", {
+                            style: "currency",
+                            currency: "USD",
+                        })
+                    }}
                 </p>
 
                 <div class="flex gap-3 mt-5">

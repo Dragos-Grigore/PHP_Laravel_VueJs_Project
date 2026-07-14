@@ -2,6 +2,7 @@
 import { Head, router } from "@inertiajs/vue3";
 import AppLayout from "@/Layouts/AppLayout.vue";
 import { ref } from "vue";
+import { useToast } from "vue-toastification";
 
 const props = defineProps({
     quote: Object,
@@ -13,25 +14,71 @@ const props = defineProps({
 const quantity = ref(1);
 
 const buyPrice = ref(props.quote.c);
+const toast = useToast();
 
 function addToWatchlist() {
-    router.post("/watchlist", {
-        symbol: props.profile.ticker,
-        company_name: props.profile.name,
-    });
+    router.post(
+        "/watchlist",
+        {
+            symbol: props.profile.ticker,
+            company_name: props.profile.name,
+        },
+        {
+            onSuccess: () => {
+                toast.success("⭐ Stock added to your watchlist");
+            },
+
+            onError: (errors) => {
+                Object.values(errors).forEach((error) => {
+                    toast.error(error);
+                });
+            },
+        },
+    );
 }
 
 function removeFromWatchlist() {
-    router.delete(`/watchlist/${props.watchlistItemId}`);
-}
+    router.delete(`/watchlist/${props.watchlistItemId}`, {
+        onSuccess: () => {
+            toast.success("🗑 Stock removed from your watchlist");
+        },
 
-function addToPortfolio() {
-    router.post("/portfolio", {
-        symbol: props.profile.ticker,
-        company_name: props.profile.name,
-        quantity: quantity.value,
-        buy_price: buyPrice.value,
+        onError: () => {
+            toast.error("Unable to remove stock.");
+        },
     });
+}
+function addToPortfolio() {
+    if (quantity.value < 1) {
+        toast.error("Quantity must be at least 1.");
+        return;
+    }
+
+    if (buyPrice.value <= 0) {
+        toast.error("Buy price must be greater than 0.");
+        return;
+    }
+
+    router.post(
+        "/portfolio",
+        {
+            symbol: props.profile.ticker,
+            company_name: props.profile.name,
+            quantity: quantity.value,
+            buy_price: buyPrice.value,
+        },
+        {
+            onSuccess: () => {
+                toast.success("💼 Position added to portfolio");
+            },
+
+            onError: (errors) => {
+                Object.values(errors).forEach((error) => {
+                    toast.error(error);
+                });
+            },
+        },
+    );
 }
 </script>
 

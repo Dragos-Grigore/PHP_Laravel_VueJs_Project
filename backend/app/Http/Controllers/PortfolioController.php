@@ -1,11 +1,12 @@
 <?php
 
 namespace App\Http\Controllers;
-
+use App\Http\Requests\StorePortfolioRequest;
+use App\Http\Requests\UpdatePortfolioRequest;
+use App\Models\PortfolioItem;
 use App\Services\PortfolioService;
 use App\Services\StockService;
 use Illuminate\Http\Request;
-use App\Models\PortfolioItem;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -27,43 +28,30 @@ class PortfolioController extends Controller
         ]);
     }
 
-    public function store(Request $request)
-    {
-        $validated = $request->validate([
-            'symbol' => ['required', 'string'],
-            'company_name' => ['required', 'string'],
-            'quantity' => ['required', 'integer', 'min:1'],
-            'buy_price' => ['required', 'numeric', 'min:0'],
-        ]);
+public function store(StorePortfolioRequest $request)
+{
+    $this->portfolioService->createPosition(
+        auth()->user(),
+        $request->validated()
+    );
 
-        $this->portfolioService->createPosition(
-            auth()->user(),
-            $validated
-        );
+    return redirect()->route('portfolio.index');
+}
 
-        return redirect()->route('portfolio.index');
-    }
-    public function update(Request $request, PortfolioItem $item)
-    {
-        if ($item->portfolio->user_id !== auth()->id()) {
-            abort(403);
-        }
+public function update(UpdatePortfolioRequest $request, PortfolioItem $item)
+{
+    $this->authorize('update', $item);
 
-        $validated = $request->validate([
-            'quantity' => ['required', 'integer', 'min:1'],
-            'buy_price' => ['required', 'numeric', 'min:0'],
-        ]);
+    $item->update(
+        $request->validated()
+    );
 
-        $item->update($validated);
-
-        return redirect()->route('portfolio.index');
-    }
+    return redirect()->route('portfolio.index');
+}
 
     public function destroy(PortfolioItem $item)
     {
-        if ($item->portfolio->user_id !== auth()->id()) {
-            abort(403);
-        }
+        $this->authorize('delete', $item);
 
         $item->delete();
 

@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Watchlist;
 use App\Models\WatchlistItem;
-use Illuminate\Http\Request;
+use App\Http\Requests\StoreWatchlistRequest;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -22,34 +22,29 @@ class WatchlistController extends Controller
         ]);
     }
 
-    public function store(Request $request)
-    {
-        $request->validate([
-            'symbol' => ['required', 'string'],
-            'company_name' => ['required', 'string'],
-        ]);
+public function store(StoreWatchlistRequest $request)
+{
+    $watchlist = Watchlist::firstOrCreate([
+        'user_id' => auth()->id(),
+    ]);
 
-        $watchlist = Watchlist::firstOrCreate([
-            'user_id' => auth()->id(),
-        ]);
+    $data = $request->validated();
 
-        WatchlistItem::firstOrCreate([
-            'watchlist_id' => $watchlist->id,
-            'symbol' => $request->symbol,
-        ], [
-            'company_name' => $request->company_name,
-        ]);
+    WatchlistItem::firstOrCreate([
+        'watchlist_id' => $watchlist->id,
+        'symbol' => $data['symbol'],
+    ], [
+        'company_name' => $data['company_name'],
+    ]);
 
-        return back();
-    }
+    return back();
+}
     public function destroy(WatchlistItem $item)
     {
-        if ($item->watchlist->user_id !== auth()->id()) {
-            abort(403);
-        }
+$this->authorize('delete', $item);
 
-        $item->delete();
+$item->delete();
 
-        return back();
+return back();
     }
 }

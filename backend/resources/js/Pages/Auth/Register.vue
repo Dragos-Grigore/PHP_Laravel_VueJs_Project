@@ -1,113 +1,140 @@
 <script setup>
-import GuestLayout from '@/Layouts/GuestLayout.vue';
-import InputError from '@/Components/InputError.vue';
-import InputLabel from '@/Components/InputLabel.vue';
-import PrimaryButton from '@/Components/PrimaryButton.vue';
-import TextInput from '@/Components/TextInput.vue';
-import { Head, Link, useForm } from '@inertiajs/vue3';
+import { Head, Link, useForm } from "@inertiajs/vue3";
 
 const form = useForm({
-    name: '',
-    email: '',
-    password: '',
-    password_confirmation: '',
+    name: "",
+    email: "",
+    password: "",
+    password_confirmation: "",
 });
 
 const submit = () => {
-    form.post(route('register'), {
-        onFinish: () => form.reset('password', 'password_confirmation'),
+    form.post(route("register"), {
+        onFinish: () => form.reset("password", "password_confirmation"),
     });
 };
 </script>
 
 <template>
-    <GuestLayout>
-        <Head title="Register" />
+    <Head title="Register" />
 
-        <form @submit.prevent="submit">
-            <div>
-                <InputLabel for="name" value="Name" />
+    <div
+        class="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-blue-900 flex items-center justify-center px-6"
+    >
+        <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl p-8">
+            <div class="text-center mb-8">
+                <h1 class="text-4xl font-bold text-slate-800">
+                    📈 Stock Dashboard
+                </h1>
 
-                <TextInput
-                    id="name"
-                    type="text"
-                    class="mt-1 block w-full"
-                    v-model="form.name"
-                    required
-                    autofocus
-                    autocomplete="name"
-                />
-
-                <InputError class="mt-2" :message="form.errors.name" />
+                <p class="text-gray-500 mt-3">
+                    Create your investment account.
+                </p>
             </div>
 
-            <div class="mt-4">
-                <InputLabel for="email" value="Email" />
+            <form @submit.prevent="submit">
+                <div class="mb-4">
+                    <label class="block text-sm font-medium mb-2"> Name </label>
 
-                <TextInput
-                    id="email"
-                    type="email"
-                    class="mt-1 block w-full"
-                    v-model="form.email"
-                    required
-                    autocomplete="username"
-                />
+                    <input
+                        v-model="form.name"
+                        type="text"
+                        class="w-full border rounded-lg p-3 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                        placeholder="Your name"
+                        required
+                        autofocus
+                    />
 
-                <InputError class="mt-2" :message="form.errors.email" />
-            </div>
+                    <p
+                        v-if="form.errors.name"
+                        class="text-red-500 text-sm mt-2"
+                    >
+                        {{ form.errors.name }}
+                    </p>
+                </div>
 
-            <div class="mt-4">
-                <InputLabel for="password" value="Password" />
+                <div class="mb-4">
+                    <label class="block text-sm font-medium mb-2">
+                        Email
+                    </label>
 
-                <TextInput
-                    id="password"
-                    type="password"
-                    class="mt-1 block w-full"
-                    v-model="form.password"
-                    required
-                    autocomplete="new-password"
-                />
+                    <input
+                        v-model="form.email"
+                        type="email"
+                        class="w-full border rounded-lg p-3 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                        placeholder="Your email"
+                        required
+                    />
 
-                <InputError class="mt-2" :message="form.errors.password" />
-            </div>
+                    <p
+                        v-if="form.errors.email"
+                        class="text-red-500 text-sm mt-2"
+                    >
+                        {{ form.errors.email }}
+                    </p>
+                </div>
 
-            <div class="mt-4">
-                <InputLabel
-                    for="password_confirmation"
-                    value="Confirm Password"
-                />
+                <div class="mb-4">
+                    <label class="block text-sm font-medium mb-2">
+                        Password
+                    </label>
 
-                <TextInput
-                    id="password_confirmation"
-                    type="password"
-                    class="mt-1 block w-full"
-                    v-model="form.password_confirmation"
-                    required
-                    autocomplete="new-password"
-                />
+                    <input
+                        v-model="form.password"
+                        type="password"
+                        class="w-full border rounded-lg p-3 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                        placeholder="Password"
+                        required
+                    />
 
-                <InputError
-                    class="mt-2"
-                    :message="form.errors.password_confirmation"
-                />
-            </div>
+                    <p
+                        v-if="form.errors.password"
+                        class="text-red-500 text-sm mt-2"
+                    >
+                        {{ form.errors.password }}
+                    </p>
+                </div>
 
-            <div class="mt-4 flex items-center justify-end">
+                <div class="mb-6">
+                    <label class="block text-sm font-medium mb-2">
+                        Confirm Password
+                    </label>
+
+                    <input
+                        v-model="form.password_confirmation"
+                        type="password"
+                        class="w-full border rounded-lg p-3 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                        placeholder="Confirm password"
+                        required
+                    />
+
+                    <p
+                        v-if="form.errors.password_confirmation"
+                        class="text-red-500 text-sm mt-2"
+                    >
+                        {{ form.errors.password_confirmation }}
+                    </p>
+                </div>
+
+                <button
+                    type="submit"
+                    :disabled="form.processing"
+                    class="w-full bg-blue-600 hover:bg-blue-700 transition text-white py-3 rounded-lg font-semibold disabled:opacity-50"
+                >
+                    Create Account
+                </button>
+            </form>
+
+            <div class="text-center mt-6">
+                <span class="text-gray-500"> Already have an account? </span>
+
                 <Link
                     :href="route('login')"
-                    class="rounded-md text-sm text-gray-600 underline hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+                    class="text-blue-600 font-semibold hover:underline ml-1"
                 >
-                    Already registered?
+                    Login
                 </Link>
-
-                <PrimaryButton
-                    class="ms-4"
-                    :class="{ 'opacity-25': form.processing }"
-                    :disabled="form.processing"
-                >
-                    Register
-                </PrimaryButton>
             </div>
-        </form>
-    </GuestLayout>
+        </div>
+    </div>
 </template>
