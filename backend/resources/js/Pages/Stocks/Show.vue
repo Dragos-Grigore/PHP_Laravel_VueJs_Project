@@ -7,13 +7,14 @@ import { useToast } from "vue-toastification";
 const props = defineProps({
     quote: Object,
     profile: Object,
+    prediction: Object,
     isInWatchlist: Boolean,
     watchlistItemId: Number,
 });
 
 const quantity = ref(1);
-
 const buyPrice = ref(props.quote.c);
+
 const toast = useToast();
 
 function addToWatchlist() {
@@ -24,14 +25,9 @@ function addToWatchlist() {
             company_name: props.profile.name,
         },
         {
-            onSuccess: () => {
-                toast.success("⭐ Stock added to your watchlist");
-            },
-
+            onSuccess: () => toast.success("⭐ Stock added to your watchlist"),
             onError: (errors) => {
-                Object.values(errors).forEach((error) => {
-                    toast.error(error);
-                });
+                Object.values(errors).forEach((error) => toast.error(error));
             },
         },
     );
@@ -39,15 +35,11 @@ function addToWatchlist() {
 
 function removeFromWatchlist() {
     router.delete(`/watchlist/${props.watchlistItemId}`, {
-        onSuccess: () => {
-            toast.success("🗑 Stock removed from your watchlist");
-        },
-
-        onError: () => {
-            toast.error("Unable to remove stock.");
-        },
+        onSuccess: () => toast.success("🗑 Stock removed from your watchlist"),
+        onError: () => toast.error("Unable to remove stock."),
     });
 }
+
 function addToPortfolio() {
     if (quantity.value < 1) {
         toast.error("Quantity must be at least 1.");
@@ -68,14 +60,9 @@ function addToPortfolio() {
             buy_price: buyPrice.value,
         },
         {
-            onSuccess: () => {
-                toast.success("💼 Position added to portfolio");
-            },
-
+            onSuccess: () => toast.success("💼 Position added to portfolio"),
             onError: (errors) => {
-                Object.values(errors).forEach((error) => {
-                    toast.error(error);
-                });
+                Object.values(errors).forEach((error) => toast.error(error));
             },
         },
     );
@@ -90,7 +77,8 @@ function addToPortfolio() {
             {{ profile.name }}
         </h1>
 
-        <div class="grid grid-cols-2 gap-6">
+        <div class="grid lg:grid-cols-2 gap-6">
+            <!-- Stock -->
             <div class="bg-white rounded-xl shadow p-6">
                 <h2 class="text-2xl font-bold">
                     {{ profile.name }}
@@ -106,28 +94,79 @@ function addToPortfolio() {
                     class="mt-2"
                     :class="quote.d >= 0 ? 'text-green-600' : 'text-red-600'"
                 >
-                    {{ quote.d }}
-                    ({{ quote.dp }}%)
+                    {{ quote.d }} ({{ quote.dp }}%)
                 </p>
 
-                <button
-                    v-if="!isInWatchlist"
-                    @click="addToWatchlist"
-                    class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-lg"
-                >
-                    ⭐ Add to Watchlist
-                </button>
+                <div class="mt-6">
+                    <button
+                        v-if="!isInWatchlist"
+                        @click="addToWatchlist"
+                        class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-lg"
+                    >
+                        ⭐ Add to Watchlist
+                    </button>
 
-                <button
-                    v-else
-                    @click="removeFromWatchlist"
-                    class="bg-red-600 hover:bg-red-700 text-white px-5 py-2 rounded-lg"
-                >
-                    🗑 Remove from Watchlist
-                </button>
+                    <button
+                        v-else
+                        @click="removeFromWatchlist"
+                        class="bg-red-600 hover:bg-red-700 text-white px-5 py-2 rounded-lg"
+                    >
+                        🗑 Remove from Watchlist
+                    </button>
+                </div>
             </div>
-            <div class="mt-8 border-t pt-6">
-                <h3 class="text-xl font-semibold mb-4">Add to Portfolio</h3>
+
+            <!-- AI Prediction -->
+            <div class="bg-white rounded-xl shadow p-6">
+                <h2 class="text-2xl font-bold mb-4">🤖 AI Prediction</h2>
+
+                <div v-if="prediction && !prediction.detail" class="space-y-4">
+                    <div>
+                        <p class="text-gray-500">Current Price</p>
+
+                        <p class="text-3xl font-bold">
+                            ${{ prediction.current_price }}
+                        </p>
+                    </div>
+
+                    <div>
+                        <p class="text-gray-500">Predicted Price</p>
+
+                        <p class="text-3xl font-bold text-blue-600">
+                            ${{ prediction.predicted_price }}
+                        </p>
+                    </div>
+
+                    <div>
+                        <p class="text-gray-500">Expected Change</p>
+
+                        <p
+                            class="text-xl font-bold"
+                            :class="
+                                prediction.difference >= 0
+                                    ? 'text-green-600'
+                                    : 'text-red-600'
+                            "
+                        >
+                            {{ prediction.difference >= 0 ? "📈" : "📉" }}
+                            {{ prediction.difference_percent }}%
+                        </p>
+                    </div>
+
+                    <div class="pt-4 border-t text-sm text-gray-500">
+                        Random Forest model trained on historical prices from 50
+                        US stocks.
+                    </div>
+                </div>
+
+                <div v-else class="text-red-600">
+                    Prediction service unavailable.
+                </div>
+            </div>
+
+            <!-- Portfolio -->
+            <div class="bg-white rounded-xl shadow p-6">
+                <h3 class="text-2xl font-bold mb-4">💼 Add to Portfolio</h3>
 
                 <div class="space-y-4">
                     <div>
@@ -160,7 +199,11 @@ function addToPortfolio() {
                     </button>
                 </div>
             </div>
+
+            <!-- Company -->
             <div class="bg-white rounded-xl shadow p-6">
+                <h2 class="text-2xl font-bold mb-4">Company Information</h2>
+
                 <p>
                     <strong>Exchange:</strong>
                     {{ profile.exchange }}
@@ -181,7 +224,7 @@ function addToPortfolio() {
                     target="_blank"
                     class="text-blue-600 mt-4 inline-block"
                 >
-                    Company Website
+                    🌐 Company Website
                 </a>
             </div>
         </div>
