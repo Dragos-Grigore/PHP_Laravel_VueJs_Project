@@ -19,7 +19,10 @@ class ProfileController extends Controller
     public function edit(Request $request): Response
     {
         return Inertia::render('Profile/Edit', [
+
+            // Check if the user must verify their email address
             'mustVerifyEmail' => $request->user() instanceof MustVerifyEmail,
+
             'status' => session('status'),
         ]);
     }
@@ -29,8 +32,10 @@ class ProfileController extends Controller
      */
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
+        // Update the profile using validated input
         $request->user()->fill($request->validated());
 
+        // Require email verification again if the email address changes
         if ($request->user()->isDirty('email')) {
             $request->user()->email_verified_at = null;
         }
@@ -45,6 +50,7 @@ class ProfileController extends Controller
      */
     public function destroy(Request $request): RedirectResponse
     {
+        // Confirm the user's password before deleting the account
         $request->validate([
             'password' => ['required', 'current_password'],
         ]);
@@ -53,8 +59,10 @@ class ProfileController extends Controller
 
         Auth::logout();
 
+        // Permanently remove the user account
         $user->delete();
 
+        // Destroy the current session
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 

@@ -12,6 +12,7 @@ class WatchlistController extends Controller
 {
     public function index(): Response
     {
+        // Load the user's watchlist together with its saved stocks
         $watchlist = auth()->user()
             ->watchlist()
             ->with('items')
@@ -22,29 +23,33 @@ class WatchlistController extends Controller
         ]);
     }
 
-public function store(StoreWatchlistRequest $request)
-{
-    $watchlist = Watchlist::firstOrCreate([
-        'user_id' => auth()->id(),
-    ]);
+    public function store(StoreWatchlistRequest $request)
+    {
+        // Create a watchlist if the user doesn't already have one
+        $watchlist = Watchlist::firstOrCreate([
+            'user_id' => auth()->id(),
+        ]);
 
-    $data = $request->validated();
+        $data = $request->validated();
 
-    WatchlistItem::firstOrCreate([
-        'watchlist_id' => $watchlist->id,
-        'symbol' => $data['symbol'],
-    ], [
-        'company_name' => $data['company_name'],
-    ]);
+        // Prevent duplicate stocks from being added
+        WatchlistItem::firstOrCreate([
+            'watchlist_id' => $watchlist->id,
+            'symbol' => $data['symbol'],
+        ], [
+            'company_name' => $data['company_name'],
+        ]);
 
-    return back();
-}
+        return back();
+    }
+
     public function destroy(WatchlistItem $item)
     {
-$this->authorize('delete', $item);
+        // Ensure the authenticated user owns this watchlist item
+        $this->authorize('delete', $item);
 
-$item->delete();
+        $item->delete();
 
-return back();
+        return back();
     }
 }

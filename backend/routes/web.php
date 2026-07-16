@@ -22,13 +22,17 @@ Route::get('/', function () {
     ]);
 });
 
+// Protected routes accessible only to authenticated, verified and 2FA verified users
 Route::middleware(['auth', 'verified', '2fa'])->group(function () {
+
     Route::get('/dashboard', [DashboardController::class, 'index'])
         ->name('dashboard');
 
+    // Stock module
     Route::get('/stocks', [StockController::class, 'index'])
         ->name('stocks.index');
 
+    // Limit the number of search requests
     Route::get('/stocks/search', [StockController::class, 'search'])
         ->middleware('throttle:stock-search')
         ->name('stocks.search');
@@ -36,6 +40,7 @@ Route::middleware(['auth', 'verified', '2fa'])->group(function () {
     Route::get('/stocks/{symbol}', [StockController::class, 'show'])
         ->name('stocks.show');
 
+    // Watchlist
     Route::post('/watchlist', [WatchlistController::class, 'store'])
         ->middleware('throttle:watchlist')
         ->name('watchlist.store');
@@ -46,6 +51,7 @@ Route::middleware(['auth', 'verified', '2fa'])->group(function () {
     Route::delete('/watchlist/{item}', [WatchlistController::class, 'destroy'])
         ->name('watchlist.destroy');
 
+    // Portfolio
     Route::get('/portfolio', [PortfolioController::class, 'index'])
         ->name('portfolio.index');
 
@@ -59,6 +65,7 @@ Route::middleware(['auth', 'verified', '2fa'])->group(function () {
     Route::delete('/portfolio/{item}', [PortfolioController::class, 'destroy'])
         ->name('portfolio.destroy');
 
+    // Admin dashboard
     Route::middleware('admin')->group(function () {
 
         Route::get('/admin', [AdminController::class, 'index'])
@@ -68,14 +75,21 @@ Route::middleware(['auth', 'verified', '2fa'])->group(function () {
 
 });
 
+// User profile management
 Route::middleware('auth')->group(function () {
 
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    Route::get('/profile', [ProfileController::class, 'edit'])
+        ->name('profile.edit');
+
+    Route::patch('/profile', [ProfileController::class, 'update'])
+        ->name('profile.update');
+
+    Route::delete('/profile', [ProfileController::class, 'destroy'])
+        ->name('profile.destroy');
 
 });
 
+// Administrator-only routes
 Route::middleware(['auth', 'verified', 'admin'])
     ->prefix('admin')
     ->name('admin.')
@@ -87,13 +101,12 @@ Route::middleware(['auth', 'verified', 'admin'])
         Route::get('/users', [UserController::class, 'index'])
             ->name('users.index');
 
-        Route::delete(
-    '/users/{user}',
-    [UserController::class, 'destroy']
-)->name('users.destroy');
+        Route::delete('/users/{user}', [UserController::class, 'destroy'])
+            ->name('users.destroy');
 
     });
 
+// Two-Factor Authentication
 Route::get('/2fa', [TwoFactorController::class, 'index'])
     ->name('2fa');
 

@@ -17,11 +17,13 @@ class StockController extends Controller
 
     public function index(): Response
     {
+        // Display the stock search page
         return Inertia::render('Stocks/Index');
     }
 
     public function search(Request $request)
     {
+        // Search companies using the Finnhub API
         return response()->json(
             $this->stockService->search($request->q)
         );
@@ -29,9 +31,11 @@ class StockController extends Controller
 
     public function show(string $symbol): Response
     {
+        // Retrieve stock market data
         $quote = $this->stockService->quote($symbol);
         $profile = $this->stockService->profile($symbol);
 
+        // Retrieve the AI price prediction
         $prediction = $this->predictionService->predict($symbol);
 
         $isInWatchlist = false;
@@ -40,6 +44,8 @@ class StockController extends Controller
         $watchlist = auth()->user()->watchlist;
 
         if ($watchlist) {
+
+            // Check whether the stock is already in the user's watchlist
             $item = $watchlist->items()
                 ->where('symbol', $symbol)
                 ->first();
@@ -51,11 +57,17 @@ class StockController extends Controller
         }
 
         return Inertia::render('Stocks/Show', [
+
             'quote' => $quote,
+
             'profile' => $profile,
+
             'prediction' => $prediction,
+
             'isInWatchlist' => $isInWatchlist,
+
             'watchlistItemId' => $watchlistItemId,
+
         ]);
     }
 }

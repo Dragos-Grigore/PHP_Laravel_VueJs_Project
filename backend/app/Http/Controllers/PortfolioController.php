@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Http\Controllers;
+
 use App\Http\Requests\StorePortfolioRequest;
 use App\Http\Requests\UpdatePortfolioRequest;
 use App\Models\PortfolioItem;
@@ -20,37 +21,44 @@ class PortfolioController extends Controller
     public function index(): Response
     {
         return Inertia::render('Portfolio/Index', [
+
+            // Load the user's portfolio together with current market prices
             'portfolio' => $this->portfolioService
                 ->getPortfolioWithPrices(
                     auth()->user(),
                     $this->stockService
                 ),
+
         ]);
     }
 
-public function store(StorePortfolioRequest $request)
-{
-    $this->portfolioService->createPosition(
-        auth()->user(),
-        $request->validated()
-    );
+    public function store(StorePortfolioRequest $request)
+    {
+        // Create a new portfolio position using validated data
+        $this->portfolioService->createPosition(
+            auth()->user(),
+            $request->validated()
+        );
 
-    return redirect()->route('portfolio.index');
-}
+        return redirect()->route('portfolio.index');
+    }
 
-public function update(UpdatePortfolioRequest $request, PortfolioItem $item)
-{
-    $this->authorize('update', $item);
+    public function update(UpdatePortfolioRequest $request, PortfolioItem $item)
+    {
+        // Ensure the authenticated user owns this portfolio item
+        $this->authorize('update', $item);
 
-    $item->update(
-        $request->validated()
-    );
+        // Update the position with validated data
+        $item->update(
+            $request->validated()
+        );
 
-    return redirect()->route('portfolio.index');
-}
+        return redirect()->route('portfolio.index');
+    }
 
     public function destroy(PortfolioItem $item)
     {
+        // Ensure the authenticated user can delete this position
         $this->authorize('delete', $item);
 
         $item->delete();
