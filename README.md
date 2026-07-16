@@ -296,9 +296,9 @@ Before running the project, make sure the following software is installed:
 # Clone the Repository
 
 ```bash
-git clone https://github.com/your-username/AI-Stock-Dashboard.git
+git clone https://github.com/your-username/AI-Stock-Dashboard.git](https://github.com/Dragos-Grigore/PHP_Laravel_VueJs_Project.git
 
-cd AI-Stock-Dashboard
+cd PHP_Laravel_VueJs_Project
 ```
 
 ---
